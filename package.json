@@ -1,0 +1,14 @@
+{
+  "name": "bittensor-incentive-stress-lab",
+  "version": "1.0.0",
+  "description": "Stress-test a Bittensor subnet's incentive design on its live metagraph: miner dropout, weight copying, Sybil splitting, whale exit, validator collusion.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test",
+    "demo": "node src/cli.mjs --demo",
+    "analyze": "node src/cli.mjs",
+    "sync-dashboard": "cp src/core.mjs docs/core.mjs"
+  }
+}

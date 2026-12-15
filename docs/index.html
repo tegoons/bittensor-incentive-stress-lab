@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Incentive Stress Lab — Bittensor subnet incentive stress tests</title>
+<style>
+  :root{--bg:#0b0e14;--card:#131824;--line:#232b3d;--text:#e8ecf4;--muted:#8b96ad;--accent:#7c5cff;--good:#2ecc8f;--warn:#ffb020;--bad:#ff5470}
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,sans-serif}
+  main{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+  h1{font-size:clamp(28px,5vw,44px);line-height:1.1;margin:8px 0}
+  .sub{color:var(--muted);max-width:70ch}
+  .tau{color:var(--accent);font-weight:800}
+  form{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}
+  input,button{font:inherit;padding:12px 16px;border-radius:10px;border:1px solid var(--line)}
+  input{background:var(--card);color:var(--text);width:170px}
+  button{background:var(--accent);color:#fff;border:0;cursor:pointer;font-weight:700;min-height:48px}
+  button:focus-visible,input:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .big{font-size:42px;font-weight:800;line-height:1}
+  .label{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+  .bar{height:8px;background:#0b0e14;border-radius:99px;overflow:hidden;margin-top:8px}
+  .bar i{display:block;height:100%;background:var(--accent)}
+  table{width:100%;border-collapse:collapse;margin-top:10px} th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+  .sev-high{color:var(--bad);font-weight:800}.sev-medium{color:var(--warn);font-weight:800}.sev-low{color:var(--good);font-weight:800}
+  .warn{color:var(--warn)} #status{color:var(--muted);min-height:1.5em}
+  a{color:#a78bfa} code{background:#0b0e14;padding:2px 6px;border-radius:6px}
+</style>
+</head>
+<body>
+<main>
+  <div class="label"><span class="tau">τ</span> Bittensor Developer Tools</div>
+  <h1>Incentive Stress Lab</h1>
+  <p class="sub">Dashboards show what a subnet looks like now. This lab asks what breaks:
+  it loads a subnet's <strong>live metagraph</strong> and runs five deterministic stress tests —
+  miner dropout, weight copying, Sybil splitting, whale exit, and validator collusion —
+  with coldkey-grouped entity metrics that catch one operator wearing many UIDs.
+  Read-only: no wallet, no keys, no signing.</p>
+
+  <form id="form">
+    <label>NetUID <input id="netuid" type="number" min="0" max="10000" value="64" required></label>
+    <button type="submit">Run stress test</button>
+    <button type="button" id="demo" style="background:#232b3d">Offline synthetic demo</button>
+  </form>
+  <p id="status" role="status" aria-live="polite"></p>
+  <section id="out"></section>
+
+  <p class="sub" style="margin-top:34px">CLI: <code>node src/cli.mjs --netuid 64 --md report.md</code> ·
+  Source: <a href="https://github.com/tegoons/bittensor-incentive-stress-lab">github.com/tegoons/bittensor-incentive-stress-lab</a> ·
+  Live data via the free Taoswap public API (no key). Health score is a transparent heuristic, not an official Bittensor metric.</p>
+</main>
+<script type="module">
+import { runScenarios, normalizeSnapshot, syntheticSnapshot } from "./core.mjs";
+const out = document.getElementById("out");
+const status = document.getElementById("status");
+const pct = (v) => (v * 100).toFixed(1) + "%";
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function render(report) {
+  const b = report.baseline;
+  const comps = Object.entries(b.health.components).map(([k, v]) =>
+    `<div class="card"><div class="label">${esc(k)}</div><div class="big" style="font-size:26px">${v}</div><div class="bar"><i style="width:${Math.round(v*100)}%"></i></div></div>`).join("");
+  const rows = report.scenarios.map((s) =>
+    `<tr><td><strong>${esc(s.title)}</strong><br><small>${esc(s.assumption)}</small>${s.incentiveCollapse ? '<br><span class="sev-high">🚨 Incentive collapse: survivors earn zero under current weights.</span>' : ""}</td>
+     <td class="sev-${s.severity}">${s.severity}</td>
+     <td>${s.delta.healthScore > 0 ? "+" : ""}${s.delta.healthScore} pts</td>
+     <td>${s.delta.incentiveTop10Share > 0 ? "+" : ""}${(s.delta.incentiveTop10Share*100).toFixed(1)} pp</td></tr>`).join("");
+  out.innerHTML = `
+    <h2>SN${b.subnet.netuid} ${esc(b.subnet.name)} — health ${b.health.score}/100</h2>
+    <p class="sub">${b.counts.neurons} neurons · ${b.counts.validators} validators · ${b.counts.miners} miners ·
+    ${b.entities.entityCount} coldkey entities (${b.entities.multiUidEntities} multi-UID, max ${b.entities.maxUidsPerEntity} UIDs/entity) ·
+    snapshot ${esc(b.fetchedAt)} · source ${esc(b.source)}</p>
+    <div class="grid">${comps}</div>
+    <div class="card" style="margin-top:14px"><div class="label">Concentration</div>
+      <table><tr><th>Distribution</th><th>Gini</th><th>HHI</th><th>Nakamoto50</th><th>Top-10 share</th></tr>
+      <tr><td>Stake</td><td>${b.stake.gini}</td><td>${b.stake.hhi}</td><td>${b.stake.nakamoto50}</td><td>${pct(b.stake.top10Share)}</td></tr>
+      <tr><td>Incentive</td><td>${b.incentive.gini}</td><td>${b.incentive.hhi}</td><td>${b.incentive.nakamoto50}</td><td>${pct(b.incentive.top10Share)}</td></tr>
+      <tr><td>Emission</td><td>${b.emission.gini}</td><td>${b.emission.hhi}</td><td>${b.emission.nakamoto50}</td><td>${pct(b.emission.top10Share)}</td></tr></table>
+      <p>UID incentive HHI ${b.entities.uidIncentiveHhi} vs coldkey-entity HHI ${b.entities.entityIncentiveHhi}.</p>
+      ${b.warnings.map((w) => `<p class="warn">⚠️ ${esc(w)}</p>`).join("")}
+    </div>
+    <div class="card" style="margin-top:14px"><div class="label">Stress scenarios</div>
+      <table><tr><th>Scenario</th><th>Severity</th><th>Health Δ</th><th>Incentive top-10 Δ</th></tr>${rows}</table>
+    </div>`;
+}
+
+async function run(netuid) {
+  status.textContent = `Loading live metagraph for SN${netuid}…`;
+  try {
+    const res = await fetch(`https://api.taoswap.org/metagraph/${netuid}/`, { headers: { accept: "application/json" } });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const raw = await res.json();
+    render(runScenarios(normalizeSnapshot(raw, `taoswap:metagraph/${netuid}`)));
+    status.textContent = `Done — live snapshot of SN${netuid}.`;
+  } catch (e) {
+    status.textContent = `Could not load SN${netuid}: ${e.message}. Try the synthetic demo or another netuid.`;
+  }
+}
+document.getElementById("form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  run(Number(document.getElementById("netuid").value));
+});
+document.getElementById("demo").addEventListener("click", () => {
+  render(runScenarios(syntheticSnapshot()));
+  status.textContent = "Synthetic demo data (labeled, not live).";
+});
+run(64);
+</script>
+</body>
+</html>

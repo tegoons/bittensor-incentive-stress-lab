@@ -1,0 +1,383 @@
+{
+  "baseline": {
+    "subnet": {
+      "netuid": 64,
+      "name": "Chutes",
+      "symbol": "ش",
+      "priceTao": 0.056377907,
+      "tempo": 360,
+      "blocksSinceEpoch": 336,
+      "emissionValue": 0.03474353
+    },
+    "fetchedAt": "2026-12-15T19:03:26.304Z",
+    "source": "file:examples/sn64-metagraph.json",
+    "counts": {
+      "neurons": 256,
+      "validators": 15,
+      "miners": 241,
+      "staleValidators": 2,
+      "lowVtrustValidators": 2
+    },
+    "stake": {
+      "total": 3717832.7539297245,
+      "nonzero": 46,
+      "gini": 0.9829,
+      "hhi": 0.2219,
+      "nakamoto50": 2,
+      "top5Share": 0.9536,
+      "top10Share": 0.9895,
+      "entropy": 0.4469
+    },
+    "incentive": {
+      "total": 0.9998931868467229,
+      "nonzero": 14,
+      "gini": 0.9639,
+      "hhi": 0.0978,
+      "nakamoto50": 5,
+      "top5Share": 0.6005,
+      "top10Share": 0.907,
+      "entropy": 0.9242
+    },
+    "emission": {
+      "total": 295.201646396,
+      "nonzero": 27,
+      "gini": 0.9535,
+      "hhi": 0.0806,
+      "nakamoto50": 5,
+      "top5Share": 0.5306,
+      "top10Share": 0.7934,
+      "entropy": 0.8342
+    },
+    "meanValidatorVtrust": 0.8666,
+    "participation": 0.4375,
+    "participationShare": 0.0547,
+    "entities": {
+      "entityCount": 185,
+      "multiUidEntities": 26,
+      "maxUidsPerEntity": 18,
+      "uidIncentiveHhi": 0.0978,
+      "entityIncentiveHhi": 0.0978,
+      "entityStakeHhi": 0.2219,
+      "topEntities": [
+        {
+          "coldkey": "5FyBy1yB…bcnpMB",
+          "uids": 1,
+          "stake": 99.53,
+          "incentiveShare": 0.1362
+        },
+        {
+          "coldkey": "5FEjCm9d…f13p9S",
+          "uids": 1,
+          "stake": 2055.96,
+          "incentiveShare": 0.1344
+        },
+        {
+          "coldkey": "5DRWsfiA…pPJhma",
+          "uids": 1,
+          "stake": 588.66,
+          "incentiveShare": 0.1111
+        },
+        {
+          "coldkey": "5C8WW14S…g4adej",
+          "uids": 1,
+          "stake": 4087.01,
+          "incentiveShare": 0.1107
+        },
+        {
+          "coldkey": "5FgnL18m…qBwdhg",
+          "uids": 1,
+          "stake": 0,
+          "incentiveShare": 0.1081
+        }
+      ]
+    },
+    "health": {
+      "score": 63,
+      "components": {
+        "stakeDecentralization": 0.1124,
+        "incentiveSpread": 0.9242,
+        "validatorTrust": 0.8666,
+        "participation": 0.4375,
+        "freshness": 0.8667
+      }
+    },
+    "warnings": [
+      "Top 10 UIDs hold 99.0% of stake — validator capture risk.",
+      "Top 10 UIDs take 90.7% of incentive — miner rewards are concentrated.",
+      "Only 5.5% of neurons earn any incentive — long tail may be dead weight or priced out.",
+      "2 validator(s) below 0.5 vtrust — check weight-setting quality."
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "miner-dropout",
+      "title": "Top 30% of earning miners leave",
+      "assumption": "The top 30% of incentive-earning miners deregister; their incentive redistributes proportionally to survivors.",
+      "severity": "medium",
+      "delta": {
+        "healthScore": -2,
+        "incentiveTop10Share": 0.093,
+        "incentiveGini": 0.0102,
+        "stakeTop10Share": 0.0019,
+        "participation": -0.125
+      },
+      "after": {
+        "health": {
+          "score": 61,
+          "components": {
+            "stakeDecentralization": 0.1092,
+            "incentiveSpread": 0.9117,
+            "validatorTrust": 0.8666,
+            "participation": 0.3125,
+            "freshness": 0.8667
+          }
+        },
+        "incentive": {
+          "total": 0.9999999999999998,
+          "nonzero": 10,
+          "gini": 0.9741,
+          "hhi": 0.1421,
+          "nakamoto50": 3,
+          "top5Share": 0.7378,
+          "top10Share": 1,
+          "entropy": 0.9117
+        },
+        "stake": {
+          "total": 3711001.596063057,
+          "nonzero": 42,
+          "gini": 0.9829,
+          "hhi": 0.2227,
+          "nakamoto50": 2,
+          "top5Share": 0.9553,
+          "top10Share": 0.9914,
+          "entropy": 0.4545
+        },
+        "counts": {
+          "neurons": 252,
+          "validators": 15,
+          "miners": 237,
+          "staleValidators": 2,
+          "lowVtrustValidators": 2
+        }
+      },
+      "droppedMiners": 4,
+      "incentiveShareLost": 0.4923,
+      "incentiveCollapse": false
+    },
+    {
+      "id": "weight-copy",
+      "title": "Validators copy consensus weights",
+      "assumption": "Model: every neuron's incentive moves 50% toward its consensus value, then renormalizes. Copying compresses differentiation between miners.",
+      "severity": "low",
+      "delta": {
+        "healthScore": 0,
+        "incentiveTop10Share": 0,
+        "incentiveGini": 0,
+        "stakeTop10Share": 0,
+        "participation": 0
+      },
+      "after": {
+        "health": {
+          "score": 63,
+          "components": {
+            "stakeDecentralization": 0.1124,
+            "incentiveSpread": 0.9242,
+            "validatorTrust": 0.8666,
+            "participation": 0.4375,
+            "freshness": 0.8667
+          }
+        },
+        "incentive": {
+          "total": 1,
+          "nonzero": 14,
+          "gini": 0.9639,
+          "hhi": 0.0978,
+          "nakamoto50": 5,
+          "top5Share": 0.6005,
+          "top10Share": 0.907,
+          "entropy": 0.9242
+        },
+        "stake": {
+          "total": 3717832.7539297245,
+          "nonzero": 46,
+          "gini": 0.9829,
+          "hhi": 0.2219,
+          "nakamoto50": 2,
+          "top5Share": 0.9536,
+          "top10Share": 0.9895,
+          "entropy": 0.4469
+        },
+        "counts": {
+          "neurons": 256,
+          "validators": 15,
+          "miners": 241,
+          "staleValidators": 2,
+          "lowVtrustValidators": 2
+        }
+      }
+    },
+    {
+      "id": "sybil-split",
+      "title": "Top miner splits into 10 Sybil UIDs",
+      "assumption": "Same coldkey, 10 UIDs, incentive split evenly. UID-level metrics improve on paper; coldkey-grouped entity metrics expose that nothing changed.",
+      "severity": "low",
+      "delta": {
+        "healthScore": 3,
+        "incentiveTop10Share": -0.0972,
+        "incentiveGini": -0.0102,
+        "stakeTop10Share": 0,
+        "participation": 0.2813
+      },
+      "after": {
+        "health": {
+          "score": 66,
+          "components": {
+            "stakeDecentralization": 0.1124,
+            "incentiveSpread": 0.8778,
+            "validatorTrust": 0.8666,
+            "participation": 0.7188,
+            "freshness": 0.8667
+          }
+        },
+        "incentive": {
+          "total": 0.9998931868467231,
+          "nonzero": 23,
+          "gini": 0.9537,
+          "hhi": 0.0811,
+          "nakamoto50": 5,
+          "top5Share": 0.5706,
+          "top10Share": 0.8098,
+          "entropy": 0.8778
+        },
+        "stake": {
+          "total": 3717832.753929724,
+          "nonzero": 55,
+          "gini": 0.9835,
+          "hhi": 0.2219,
+          "nakamoto50": 2,
+          "top5Share": 0.9536,
+          "top10Share": 0.9895,
+          "entropy": 0.427
+        },
+        "counts": {
+          "neurons": 265,
+          "validators": 15,
+          "miners": 250,
+          "staleValidators": 2,
+          "lowVtrustValidators": 2
+        }
+      },
+      "entityCheck": {
+        "uidIncentiveHhiAfter": 0.0811,
+        "entityIncentiveHhiAfter": 0.0978,
+        "entityIncentiveHhiBefore": 0.0978
+      }
+    },
+    {
+      "id": "whale-exit",
+      "title": "Largest staker exits",
+      "assumption": "The single largest stake position deregisters; remaining stake concentration is recomputed.",
+      "severity": "low",
+      "delta": {
+        "healthScore": -3,
+        "incentiveTop10Share": 0,
+        "incentiveGini": -0.0002,
+        "stakeTop10Share": 0.0006,
+        "participation": 0
+      },
+      "after": {
+        "health": {
+          "score": 60,
+          "components": {
+            "stakeDecentralization": 0,
+            "incentiveSpread": 0.9242,
+            "validatorTrust": 0.8571,
+            "participation": 0.4375,
+            "freshness": 0.8571
+          }
+        },
+        "incentive": {
+          "total": 0.9998931868467229,
+          "nonzero": 14,
+          "gini": 0.9637,
+          "hhi": 0.0978,
+          "nakamoto50": 5,
+          "top5Share": 0.6005,
+          "top10Share": 0.907,
+          "entropy": 0.9242
+        },
+        "stake": {
+          "total": 2676339.0632471526,
+          "nonzero": 45,
+          "gini": 0.9855,
+          "hhi": 0.2767,
+          "nakamoto50": 2,
+          "top5Share": 0.953,
+          "top10Share": 0.9901,
+          "entropy": 0.4079
+        },
+        "counts": {
+          "neurons": 255,
+          "validators": 14,
+          "miners": 241,
+          "staleValidators": 2,
+          "lowVtrustValidators": 2
+        }
+      },
+      "whaleStakeShare": 0.2801,
+      "whaleWasValidator": true
+    },
+    {
+      "id": "validator-collusion",
+      "title": "Top validators collude for top 5 miners",
+      "assumption": "Model: colluding validator weight doubles the top 5 miners' incentive before renormalization — measures how much reward capture a cartel buys.",
+      "severity": "low",
+      "delta": {
+        "healthScore": -2,
+        "incentiveTop10Share": 0.0349,
+        "incentiveGini": 0.0066,
+        "stakeTop10Share": 0,
+        "participation": 0
+      },
+      "after": {
+        "health": {
+          "score": 61,
+          "components": {
+            "stakeDecentralization": 0.1124,
+            "incentiveSpread": 0.8591,
+            "validatorTrust": 0.8666,
+            "participation": 0.4375,
+            "freshness": 0.8667
+          }
+        },
+        "incentive": {
+          "total": 1.0000000000000002,
+          "nonzero": 14,
+          "gini": 0.9705,
+          "hhi": 0.1235,
+          "nakamoto50": 4,
+          "top5Share": 0.7504,
+          "top10Share": 0.9419,
+          "entropy": 0.8591
+        },
+        "stake": {
+          "total": 3717832.7539297245,
+          "nonzero": 46,
+          "gini": 0.9829,
+          "hhi": 0.2219,
+          "nakamoto50": 2,
+          "top5Share": 0.9536,
+          "top10Share": 0.9895,
+          "entropy": 0.4469
+        },
+        "counts": {
+          "neurons": 256,
+          "validators": 15,
+          "miners": 241,
+          "staleValidators": 2,
+          "lowVtrustValidators": 2
+        }
+      }
+    }
+  ]
+}
